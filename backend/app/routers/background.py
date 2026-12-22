@@ -6,6 +6,10 @@ from app.utils.image import bytes_to_rgb_image, pil_to_base64
 
 router = APIRouter(prefix="/api", tags=["Background Studio"])
 
+MAX_FILE_SIZE_MB = 10
+MAX_FILE_SIZE_BYTES = MAX_FILE_SIZE_MB * 1024 * 1024
+MAX_IMAGE_DIMENSION = 4096
+
 
 @router.get("/health", response_model=HealthResponse)
 def health_check() -> HealthResponse:
@@ -34,8 +38,19 @@ async def remove_background(
 
     try:
         image_bytes = await file.read()
+        if len(image_bytes) > MAX_FILE_SIZE_BYTES:
+            raise HTTPException(
+                status_code=413,
+                detail=f"Dosya boyutu en fazla {MAX_FILE_SIZE_MB} MB olabilir.",
+            )
+
         original_image = bytes_to_rgb_image(image_bytes)
         width, height = original_image.size
+        if width > MAX_IMAGE_DIMENSION or height > MAX_IMAGE_DIMENSION:
+            raise HTTPException(
+                status_code=400,
+                detail=f"Görsel çözünürlüğü en fazla {MAX_IMAGE_DIMENSION}x{MAX_IMAGE_DIMENSION} piksel olabilir.",
+            )
 
         transparent_image, mask_image, elapsed_ms = (
             segmentation_service.remove_background(
@@ -53,6 +68,8 @@ async def remove_background(
             transparent_image=pil_to_base64(transparent_image),
             mask_image=pil_to_base64(mask_image),
         )
+    except HTTPException:
+        raise
     except Exception as e:
         raise HTTPException(
             status_code=500, detail=f"Görüntü işlenirken hata oluştu: {str(e)}"

@@ -47,7 +47,13 @@ class SegmentationService:
             raw_mask, threshold=threshold, feather=feather
         )
 
-        # 3. Orijinal RGB resmin 4. kanalına (Alpha) iyileştirilmiş maskeyi ekle
+        # 3. Boyut güvencesi: Maske ile orijinal görsel arasında 1 piksel bile fark varsa eşitle
+        if refined_mask.size != original_image.size:
+            refined_mask = refined_mask.resize(
+                original_image.size, Image.Resampling.BILINEAR
+            )
+
+        # 4. Orijinal RGB resmin 4. kanalına (Alpha) iyileştirilmiş maskeyi ekle
         transparent_image = original_image.copy()
         transparent_image.putalpha(refined_mask)
 

@@ -1,11 +1,13 @@
 import base64
 import io
-from PIL import Image, ImageFilter
+from PIL import Image, ImageFilter, ImageOps
 
 
 def bytes_to_rgb_image(image_bytes: bytes) -> Image.Image:
-    """Ham byte verisini RGB formatında PIL Image nesnesine dönüştürür."""
-    return Image.open(io.BytesIO(image_bytes)).convert("RGB")
+    """Ham byte verisini EXIF yönlendirmesini düzelterek RGB PIL Image nesnesine dönüştürür."""
+    img = Image.open(io.BytesIO(image_bytes))
+    img = ImageOps.exif_transpose(img)
+    return img.convert("RGB")
 
 
 def refine_alpha_mask(

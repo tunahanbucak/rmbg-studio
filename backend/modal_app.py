@@ -2,7 +2,7 @@ import modal
 
 app = modal.App("rmbg-studio-api")
 
-# NVIDIA T4 GPU üzerinde çalışacak konteyner imajı
+# 4 vCPU ve 4 GB RAM üzerinde çalışacak Serverless CPU konteyner imajı
 # Model ağırlıkları build aşamasında önbelleğe indirildiği için cold-start süresi çok kısadır.
 image = (
     modal.Image.debian_slim(python_version="3.11")
